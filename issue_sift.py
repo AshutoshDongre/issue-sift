@@ -22,20 +22,24 @@ def _date(value: str | None) -> dt.datetime | None:
     return parsed.astimezone(dt.timezone.utc)
 
 
+def _nonnegative_int(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def _count_reactions(issue: dict[str, Any]) -> int:
     reactions = issue.get("reactions") or {}
     if isinstance(reactions, dict):
-        try:
-            return max(0, int(reactions.get("total_count", 0)))
-        except (TypeError, ValueError):
-            return 0
+        return _nonnegative_int(reactions.get("total_count"))
     return 0
 
 
 def _score(issue: dict[str, Any], now: dt.datetime) -> tuple[int, int]:
     created = _date(issue.get("created_at"))
     age = max(0, (now - created).days) if created else 0
-    comments = max(0, int(issue.get("comments") or 0))
+    comments = _nonnegative_int(issue.get("comments"))
     reactions = _count_reactions(issue)
     return comments * 2 + reactions * 3, age
 
@@ -74,7 +78,7 @@ def render(issues: Iterable[dict[str, Any]], include_closed: bool = False) -> st
             for label in (issue.get("labels") or [])
             if isinstance(label, dict) and label.get("name")
         ) or "—"
-        comments = issue.get("comments") or 0
+        comments = _nonnegative_int(issue.get("comments"))
         lines.append(
             f"| {signal} | [#{_markdown_cell(number)}]({_markdown_cell(url)}) "
             f"| {age} | {comments} | {_count_reactions(issue)} | {labels} | {title} |"
@@ -106,11 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     output = render(issues, include_closed=args.include_closed)
-    if args.limit:
-        header, *rows = output.splitlines()
-        output = "\n".join([header, *rows[:5 + args.limit]]) + "\n"
-    else:
-        output = "\n".join(output.splitlines()[:5]) + "\n"
+    output_lines = output.splitlines()
+    output = "\n".join(output_lines[:6 + args.limit]) + "\n"
     sys.stdout.write(output)
     return 0
 
