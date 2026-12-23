@@ -52,7 +52,7 @@ def render(issues: Iterable[dict[str, Any]], include_closed: bool = False) -> st
     now = dt.datetime.now(dt.timezone.utc)
     rows: list[tuple[tuple[int, int], dict[str, Any], int]] = []
     for issue in issues:
-        if not isinstance(issue, dict) or issue.get("pull_request"):
+        if not isinstance(issue, dict) or "pull_request" in issue:
             continue
         if not include_closed and str(issue.get("state", "open")).lower() != "open":
             continue
