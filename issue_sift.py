@@ -41,7 +41,7 @@ def _score(issue: dict[str, Any], now: dt.datetime) -> tuple[int, int]:
 
 
 def _markdown_cell(value: Any) -> str:
-    return str(value).replace("|", r"\\|").replace("\\r", " ").replace("\\n", " ")
+    return str(value).replace("|", r"\|").replace("\r", " ").replace("\n", " ")
 
 
 def render(issues: Iterable[dict[str, Any]], include_closed: bool = False) -> str:
@@ -81,7 +81,7 @@ def render(issues: Iterable[dict[str, Any]], include_closed: bool = False) -> st
         )
     if not rows:
         lines.append("| — | — | — | — | — | — | No matching issues |")
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -108,9 +108,9 @@ def main(argv: list[str] | None = None) -> int:
     output = render(issues, include_closed=args.include_closed)
     if args.limit:
         header, *rows = output.splitlines()
-        output = "\\n".join([header, *rows[:5 + args.limit]]) + "\\n"
+        output = "\n".join([header, *rows[:5 + args.limit]]) + "\n"
     else:
-        output = "\\n".join(output.splitlines()[:5]) + "\\n"
+        output = "\n".join(output.splitlines()[:5]) + "\n"
     sys.stdout.write(output)
     return 0
 
