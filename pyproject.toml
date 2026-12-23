@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issue-sift"
+version = "0.1.0"
+description = "Turn GitHub issue exports into a transparent triage queue"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "Ashutosh Dongre"}]
+
+[project.scripts]
+issue-sift = "issue_sift:main"
+
+[tool.setuptools]
+py-modules = ["issue_sift"]
